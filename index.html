@@ -49,7 +49,7 @@ input,select{font:16px system-ui;padding:10px;border-radius:8px;border:1px solid
 <script>
 const BASE=location.href.split('#')[0];
 const $=i=>document.getElementById(i);
-const TILDES={maria:'María',sofia:'Sofía',lucia:'Lucía',veronica:'Verónica',jose:'José',angela:'Ángela',monica:'Mónica',belen:'Belén',ines:'Inés',andres:'Andrés',rocio:'Rocío',noemi:'Noemí',rodriguez:'Rodríguez'};
+const TILDES={maria:'María',sofia:'Sofía',lucia:'Lucía',veronica:'Verónica',jose:'José',angela:'Ángela',monica:'Mónica',belen:'Belén',ines:'Inés',andres:'Andrés',rocio:'Rocío',noemi:'Noemí',lopez:'López',rodriguez:'Rodríguez'};
 let h=location.hash.slice(1),hombre=/^amigo-/i.test(h);h=h.replace(/^amigo-/i,'');
 const nombre=h.split('-').filter(Boolean).map(w=>TILDES[w.toLowerCase()]||w[0].toUpperCase()+w.slice(1)).join(' ');
 $('para').textContent=nombre?'Una carta para '+nombre:'Tienes una carta';
