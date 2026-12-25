@@ -57,8 +57,7 @@ $('hola').textContent=(hombre?'Querido ':'Querida ')+(nombre||(hombre?'amigo':'a
 $('crear').hidden=!!nombre;
 /* versión "aquí sigo": enlace #siempre-Nombre */
 if(/^siempre-/i.test(location.hash.slice(1))){const n=nombre.replace(/^Siempre ?/,'');$('para').textContent='Una carta para '+n;$('hola').textContent='Hola, '+n;
-const t=['Jugada de Navidad: aunque el marcador no vaya a mi favor, sigo en tu equipo.','Aquí estaré para ti, con chistes malos, buena escucha y cero presión.','¡Feliz Navidad!<br>Luis'];
-$('carta').querySelectorAll('p').forEach((p,i)=>p.innerHTML=t[i])}
+$('hola').textContent='Querida '+n}
 /* versión ligera para amistades nuevas: enlace #nueva-Nombre */
 if(/^nueva-/i.test(location.hash.slice(1))){const n=nombre.replace(/^Nueva ?/,'');$('para').textContent='Una carta para '+n;$('hola').textContent='Hola, '+n+'';
 const t=['Sí, ya sé: recién estamos hablando y yo apareciendo con árbol, música y todo. Es que en Navidad me pongo intenso','Te deseo una Navidad con mucha comida rica, cero preguntas incómodas en la cena y regalos que no sean medias.','¡Feliz Navidad!<br>Luis, tu nuevo contacto favorito (en proceso de aprobación)'];
