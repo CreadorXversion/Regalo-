@@ -55,6 +55,10 @@ const nombre=h.split('-').filter(Boolean).map(w=>TILDES[w.toLowerCase()]||w[0].t
 $('para').textContent=nombre?'Una carta para '+nombre:'Tienes una carta';
 $('hola').textContent=(hombre?'Querido ':'Querida ')+(nombre||(hombre?'amigo':'amiga'));
 $('crear').hidden=!!nombre;
+/* versión ligera para amistades nuevas: enlace #nueva-Nombre */
+if(/^nueva-/i.test(location.hash.slice(1))){const n=nombre.replace(/^Nueva ?/,'');$('para').textContent='Una carta para '+n;$('hola').textContent='Hola, '+n+' 👋';
+const t=['Sí, ya sé: recién estamos hablando y yo apareciendo con árbol, música y todo. Es que en Navidad me pongo intenso 😅','Te deseo una Navidad con mucha comida rica, cero preguntas incómodas en la cena y regalos que no sean medias.','¡Feliz Navidad!<br>Luis, tu nuevo contacto favorito (en proceso de aprobación) 😄'];
+$('carta').querySelectorAll('p').forEach((p,i)=>p.innerHTML=t[i])}
 const enlace=()=>{const v=$('n').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');return v?BASE+'#'+$('s').value+v:''};
 $('n').oninput=$('s').onchange=()=>$('link').textContent=enlace();
 $('copiar').onclick=()=>{const l=enlace();if(!l)return;navigator.clipboard.writeText(l).then(()=>$('copiar').textContent='Copiado ✓',()=>$('copiar').textContent='Mantén presionado el enlace')};
