@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>[hidden]{display:none!important}body{margin:0}</style>
+<title>Carta navideña mágica</title>
+<meta name="claude:search" content="Carta de Navidad animada e interactiva con nombre personalizado. Se toca un sobre, crece un árbol con flores, caen pétalos y aparece la carta.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@1,600&display=swap">
+<style>
+/* escena nocturna de un solo tema */
+:root{color-scheme:dark;--noche:#2a0f2b;--rosa:#f29bb7;--crema:#fff4ec;--tinta:#5a1c3a;--oro:#d8b062}
+html,body{height:100%;margin:0}
+body{background:var(--noche);color:var(--crema);font:italic 600 21px "Cormorant Garamond",Georgia,serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.capa{position:relative;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;text-align:center;gap:18px}
+h1,h2{font:400 46px "Great Vibes",cursive;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:30px;padding:10px 22px;background:var(--rosa);color:var(--noche)}
+#sobre{width:min(280px,80vw);aspect-ratio:3/2;padding:0;border-radius:10px;background:var(--crema);position:relative;animation:flota 3s ease-in-out infinite}
+#sobre::before{content:"";position:absolute;inset:0 0 40% 0;background:#f8d3de;clip-path:polygon(0 0,100% 0,50% 100%)}
+#sobre span{position:absolute;left:50%;top:60%;translate:-50% -50%;width:58px;height:58px;border-radius:50%;background:#a82e55;color:var(--crema);font-size:30px;line-height:58px}
+@keyframes flota{50%{transform:translateY(-10px)}}
+#carta{position:fixed;left:16px;right:16px;bottom:16px;max-width:420px;max-height:70%;overflow:auto;margin:auto;background:var(--crema);color:var(--tinta);border:2px solid var(--oro);border-radius:16px;padding:20px;transform:translateY(130%);visibility:hidden;transition:transform 1s,visibility 1s}
+#carta.ver{transform:none;visibility:visible}
+#carta p{margin:10px 0;line-height:1.35}
+#abrirCarta{position:fixed;bottom:20px;left:50%;translate:-50%;white-space:nowrap}
+#crear{display:grid;gap:8px;width:min(320px,100%);font-size:17px}
+input,select{font:16px system-ui;padding:10px;border-radius:8px;border:1px solid var(--oro);min-width:0}
+#link{font:14px system-ui;word-break:break-all;user-select:all}
+</style>
+<canvas id="c"></canvas>
+<div class="capa" id="inicio">
+<h1 id="para">Tienes una carta</h1>
+<button id="sobre" aria-label="Abrir la carta"><span>♥</span></button>
+<div id="toca">Toca el sobre</div>
+<div id="crear" hidden>
+<input id="n" placeholder="Nombre para crear su enlace" aria-label="Nombre">
+<select id="s" aria-label="Saludo"><option value="">Querida</option><option value="amigo-">Querido</option></select>
+<button id="copiar">Copiar enlace</button><div id="link"></div>
+</div>
+</div>
+<button id="abrirCarta" hidden>Leer mi carta 💌</button>
+<section id="carta">
+<h2 id="hola"></h2>
+<p>En esta Navidad quiero desearte noches tranquilas, risas sinceras y abrazos que se queden contigo.</p>
+<p>Gracias por tu amistad. Que el nuevo año te traiga motivos para sonreír y la fuerza para cumplir todo lo que sueñas.</p>
+<p>¡Feliz Navidad!<br>Con cariño, Luis</p>
+<button id="cerrar">Ver el árbol</button>
+</section>
+<script>
+const BASE=location.href.split('#')[0];
+const $=i=>document.getElementById(i);
+const TILDES={maria:'María',sofia:'Sofía',lucia:'Lucía',veronica:'Verónica',jose:'José',angela:'Ángela',monica:'Mónica',belen:'Belén',ines:'Inés',andres:'Andrés',rocio:'Rocío',noemi:'Noemí',rodriguez:'Rodríguez'};
+let h=location.hash.slice(1),hombre=/^amigo-/i.test(h);h=h.replace(/^amigo-/i,'');
+const nombre=h.split('-').filter(Boolean).map(w=>TILDES[w.toLowerCase()]||w[0].toUpperCase()+w.slice(1)).join(' ');
+$('para').textContent=nombre?'Una carta para '+nombre:'Tienes una carta';
+$('hola').textContent=(hombre?'Querido ':'Querida ')+(nombre||(hombre?'amigo':'amiga'));
+$('crear').hidden=!!nombre;
+const enlace=()=>{const v=$('n').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');return v?BASE+'#'+$('s').value+v:''};
+$('n').oninput=$('s').onchange=()=>$('link').textContent=enlace();
+$('copiar').onclick=()=>{const l=enlace();if(!l)return;navigator.clipboard.writeText(l).then(()=>$('copiar').textContent='Copiado ✓',()=>$('copiar').textContent='Mantén presionado el enlace')};
+const c=$('c'),g=c.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a),quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,t0=0,nieve=[],ondas=[];
+/* árbol: cola de trazos ordenada por tiempo, pintada una sola vez en tres capas */
+const capas=[0,1,2].map(()=>document.createElement('canvas'));let cola=[],hecho=0,S=1,semilla=7;
+const az=(a,b)=>{semilla=semilla*16807%2147483647;return a+semilla/2147483647*(b-a)};
+function sprite(dib){const s=document.createElement('canvas');s.width=s.height=64;const x=s.getContext('2d');x.translate(32,32);dib(x);return s}
+const FLORES=[['#ffe9ef','#ec86a6'],['#ffcfdc','#e0628c'],['#f7a8c0','#c94876'],['#fff5f3','#f3a9bd']].map(([a,b])=>sprite(x=>{
+const d=x.createRadialGradient(0,0,2,0,0,30);d.addColorStop(0,b);d.addColorStop(.65,a);x.fillStyle=d;
+for(let i=0;i<5;i++){x.rotate(1.2566);x.beginPath();x.moveTo(0,0);x.bezierCurveTo(-20,-9,-18,-30,-5,-29);x.lineTo(0,-24);x.lineTo(5,-29);x.bezierCurveTo(18,-30,20,-9,0,0);x.fill()}
+x.strokeStyle='#b8416b';x.fillStyle='#e8b85a';x.lineWidth=1;for(let i=0;i<9;i++){const a=i*.7,r=8+i%3*3;x.beginPath();x.moveTo(0,0);x.lineTo(Math.cos(a)*r,Math.sin(a)*r);x.stroke();x.beginPath();x.arc(Math.cos(a)*r,Math.sin(a)*r,1.8,0,7);x.fill()}}));
+const CORAZONES=['#e8174f','#ff3d6e','#c4103f','#ff6f9c'].map(col=>sprite(x=>{x.beginPath();x.moveTo(0,24);x.bezierCurveTo(-34,2,-28,-27,-12,-25);x.bezierCurveTo(-5,-24,-1,-19,0,-13);x.bezierCurveTo(1,-19,5,-24,12,-25);x.bezierCurveTo(28,-27,34,2,0,24);
+x.fillStyle=col;x.fill();x.lineWidth=3.5;x.strokeStyle='#fff4ec';x.stroke();x.fillStyle='rgba(255,255,255,.55)';x.beginPath();x.ellipse(-12,-12,6,4,-.7,0,7);x.fill()}));
+function pon(capa,t,f){cola.push({capa,t,f})}
+let puntos=[],nuevas=[];
+function racimo(x,y,t){puntos.push({x,y,t});for(let i=0;i<4;i++){const atras=i<2,px=x+az(-13,13)*S,py=y+az(-11,11)*S,r=az(8,15)*S,a=az(0,7),sq=az(.6,1),img=FLORES[(az(0,4))|0];
+pon(atras?0:2,t+az(0,1),g=>{g.save();g.translate(px,py);g.rotate(a);g.scale(1,sq);g.globalAlpha=atras?.55:.96;g.drawImage(img,-r/2,-r/2,r,r);g.restore()})}}
+function rama(x,y,a,largo,ancho,nivel,t){const N=8,curva=az(-.09,.09)*(nivel==7?.3:1);let px=x,py=y;
+for(let i=1;i<=N;i++){a+=curva+az(-.07,.07);if(nivel<6)a+=Math.cos(a)*.018; /* las puntas caen un poco */
+const nx=px+Math.cos(a)*largo/N,ny=py+Math.sin(a)*largo/N,w=ancho*(1-.34*i/N),x0=px,y0=py,tt=t+i*.045,
+vetas=w>5?[0,1,2].map(()=>[az(-.45,.45),az(0,1)]):[];
+pon(1,tt,g=>{g.lineCap='round';const linea=(dx,lw,col)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x0+dx,y0);g.lineTo(nx+dx,ny);g.stroke()};
+linea(0,w,'#3b2320')});
+pon(1,tt+.07,g=>{g.lineCap='round';const linea=(dx,lw,col)=>{g.strokeStyle=col;g.lineWidth=lw;g.beginPath();g.moveTo(x0+dx,y0);g.lineTo(nx+dx,ny);g.stroke()};linea(-w*.14,w*.6,'#5d3a31');linea(-w*.28,w*.2,'#8a5c4a');
+for(const[d,c]of vetas)linea(d*w,1,c>.5?'#24130f':'#a1745c')});
+px=nx;py=ny;
+if(nivel<=3&&i%3==0)racimo(px,py,tt+.5);
+if(nivel>2&&nivel<7&&i==5&&az(0,1)<.6)rama(px,py,a+(az(0,1)<.5?-1:1)*az(.7,1.1),largo*.55,w*.5,nivel-2,tt)}
+const fin=ancho*.66;
+if(nivel==7)rama(px,py,-Math.PI/2+az(-.12,.12),largo*.95,fin*.65,5,t+N*.045);
+if(nivel>1){for(const d of[-1,1])rama(px,py,nivel==7?-Math.PI/2+d*az(.5,.65):a+d*az(.28,.62)+(-Math.PI/2-a)*.12,largo*az(.76,.88),fin*az(.72,.86),nivel-1,t+N*.045)}else racimo(px,py,t+.8)}
+function arma(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+for(const k of[c,...capas]){k.width=W*d;k.height=H*d;k.getContext('2d').setTransform(d,0,0,d,0,0)}
+semilla=7;puntos=[];nuevas=[];cola=[];hecho=0;S=Math.min(W,H*.6,520)/445;
+const x=W/2,y=H*.89,w=38*S,L=Math.min(H*.16,96*S);
+for(const[dx,l]of[[-52,.9],[-24,.5],[26,.55],[55,.85]])pon(1,0,g=>{g.fillStyle='#3b2320';g.beginPath();g.moveTo(x-w*.3,y-24*S);g.quadraticCurveTo(x+dx*S*.3,y,x+dx*S,y+8*l*S);g.quadraticCurveTo(x+dx*S*.2,y+4*S,x+w*.3,y-18*S);g.fill()});
+rama(x,y,-Math.PI/2,L,w,7,0);
+for(let i=0;i<220;i++){const px=x+az(-1,1)**1*150*S,py=y+az(0,22)*S,r=az(3,9)*S,img=FLORES[(az(0,4))|0],a=az(0,7);pon(2,az(2.5,6),g=>{g.save();g.translate(px,py);g.scale(1,.45);g.rotate(a);g.drawImage(img,-r/2,-r/2,r,r);g.restore()})}
+cola.sort((a,b)=>a.t-b.t);
+nieve=Array.from({length:60},()=>({x:az(0,W),y:az(0,H),r:az(1,3.5),v:az(.3,1),f:az(0,7),p:az(0,1)<.6}))}
+function flor(x,y,r,col){g.fillStyle=col;for(let i=0;i<5;i++){const a=i*1.2566;g.beginPath();g.arc(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6,r*.55,0,7);g.fill()}g.fillStyle='#d8b062';g.beginPath();g.arc(x,y,r*.35,0,7);g.fill()}
+function pinta(ms){const t=t0?(quieto?99:(ms-t0)/1000):-1;g.clearRect(0,0,W,H);
+for(const n of nieve){if(!quieto){n.y+=n.v;n.x+=Math.sin(ms/900+n.f)*.4;if(n.y>H){n.y=-5;n.x=R(0,W)}}g.fillStyle=n.p?'#f29bb7':'#fff4ec';g.globalAlpha=.7;g.beginPath();g.ellipse(n.x,n.y,n.r*(n.p?1.8:1),n.r,n.f+ms/1000,0,7);g.fill()}
+g.globalAlpha=1;
+const luz=g.createRadialGradient(W/2,H*.5,10,W/2,H*.5,W*.75);luz.addColorStop(0,'rgba(255,190,215,.22)');luz.addColorStop(1,'rgba(255,190,215,0)');g.fillStyle=luz;g.fillRect(0,0,W,H);
+if(t>=0){while(hecho<cola.length&&cola[hecho].t*1.5<=t){const o=cola[hecho++];o.f(capas[o.capa].getContext('2d'))}
+g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(W/2,H*.9,170*S,16*S,0,0,7);g.fill();
+for(const k of capas)g.drawImage(k,0,0,W,H);
+if(t>3.5){g.fillStyle='#d8b062';g.textAlign='center';g.font='min(13vw,58px) "Great Vibes",cursive';g.fillText('Feliz Navidad',W/2,H*.12);g.font='italic 17px Georgia';g.fillText('Desliza el dedo por el árbol 💗',W/2,H*.12+30)}}
+nuevas=nuevas.filter(f=>{const k=Math.min(1,(ms-f.ms)/500),r=f.r*k*(2-k),p=k<1?g:capas[2].getContext('2d');if(r<=0)return true;
+p.save();p.translate(f.x,f.y);p.rotate(f.a);p.drawImage(f.img,-r/2,-r/2,r,r);p.restore();return k<1});
+requestAnimationFrame(pinta)}
+/* Noche de paz (melodía de dominio público) como cajita musical: [nota MIDI, tiempos] */
+const A=[67,1.5,69,.5,67,1,64,3],N=[...A,...A,74,2,74,1,71,3,72,2,72,1,67,3];
+const B=[69,2,69,1,72,1.5,71,.5,69,1,...A];N.push(...B,...B,74,2,74,1,77,1.5,74,.5,71,1,72,3,76,3,72,1,67,1,64,1,67,1.5,65,.5,62,1,60,3);
+let au,vol,sig=0,idx=0;
+function toca(){while(sig<au.currentTime+1){const f=440*2**((N[idx]-57)/12),d=N[idx+1]*.62;
+for(const[m,v]of[[1,.22],[2,.07],[3,.025]]){const o=au.createOscillator(),e=au.createGain();o.frequency.value=f*m;e.gain.setValueAtTime(0,sig);e.gain.linearRampToValueAtTime(v,sig+.02);e.gain.exponentialRampToValueAtTime(.001,sig+d+.6);o.connect(e).connect(vol);o.start(sig);o.stop(sig+d+.7)}
+sig+=d;idx+=2;if(idx>=N.length){idx=0;sig+=2}}}
+function musica(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;au=new C();au.resume();vol=au.createGain();vol.connect(au.destination);sig=au.currentTime+.3;toca();setInterval(toca,300)}
+document.addEventListener('visibilitychange',()=>{if(au)document.hidden?au.suspend():au.resume()});
+$('sobre').onclick=()=>{musica();$('inicio').hidden=true;$('inicio').style.display='none';t0=performance.now();setTimeout(()=>$('abrirCarta').hidden=false,quieto?0:5000)};
+$('abrirCarta').onclick=()=>{$('carta').classList.add('ver');$('abrirCarta').hidden=true};
+$('cerrar').onclick=()=>{$('carta').classList.remove('ver');$('abrirCarta').hidden=false};
+/* solo brotan junto a ramas ya crecidas: nunca fuera de la copa */
+let ultimo=0;function brota(e){const ms=performance.now();if(!t0||ms-ultimo<70)return;const t=(ms-t0)/1000;
+const cerca=puntos.filter(p=>Math.hypot(p.x-e.clientX,p.y-e.clientY)<34*S&&(quieto||p.t*1.5<t));if(!cerca.length)return;ultimo=ms;
+/* cada racimo tocado se vuelve un corazón (como máximo dos por racimo) */
+cerca.filter(p=>(p.h||0)<2).sort(()=>Math.random()-.5).slice(0,6).forEach((p,i)=>{p.h=(p.h||0)+1;
+nuevas.push({x:p.x+(Math.random()-.5)*10*S,y:p.y+(Math.random()-.5)*10*S,r:(p.h>1?15:23)*S*(.85+Math.random()*.3),a:(Math.random()-.5)*.7,img:CORAZONES[Math.random()*4|0],ms:ms+i*40})})}
+c.style.touchAction='none';c.onpointerdown=brota;c.onpointermove=e=>{if(e.buttons)brota(e)};
+addEventListener('resize',()=>{if(Math.abs(innerWidth-W)>1||Math.abs(innerHeight-H)>120)arma()});
+addEventListener('hashchange',()=>location.reload());
+arma();requestAnimationFrame(pinta);
+</script>
