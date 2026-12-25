@@ -57,8 +57,12 @@ $('hola').textContent=(hombre?'Querido ':'Querida ')+(nombre||(hombre?'amigo':'a
 $('crear').hidden=!!nombre;
 /* versión "aquí sigo": enlace #siempre-Nombre */
 if(/^siempre-/i.test(location.hash.slice(1))){const n=nombre.replace(/^Siempre ?/,'');$('para').textContent='Una carta para '+n;$('hola').textContent='Hola, '+n;
-const t=['Aviso oficial: ya entendí que no quieres salir conmigo. Mi ego está en reposo, pero se recupera favorablemente.','Aun así, aquí sigo para ti: para escucharte, hacerte reír y opinar sobre cosas que nadie me preguntó. Sin letra pequeña ni segunda ronda de propuestas.','¡Feliz Navidad!<br>Luis, tu amigo con garantía extendida'];
-$('carta').querySelectorAll('p').forEach((p,i)=>p.innerHTML=t[i])}
+/* juego: tres cajas, cada una guarda una pista; ninguna pide respuesta */
+const premios=['Un vale por una charla larga cuando tengas un mal día. No caduca.','Un vale por chistes malos sin límite. Reírte es opcional, pero recomendable.','Un vale por un amigo que está ahí aunque el marcador no vaya a su favor.'];
+const ps=$('carta').querySelectorAll('p');ps[0].textContent='Juguemos: hay tres regalos escondidos. Abre una caja.';
+ps[1].innerHTML=[1,2,3].map(i=>'<button type="button">Caja '+i+'</button>').join(' ');ps[2].textContent='';
+let abiertas=new Set();ps[1].querySelectorAll('button').forEach((bt,i)=>bt.onclick=()=>{abiertas.add(i);bt.textContent='Abierta';
+ps[2].innerHTML=premios[i]+(abiertas.size===3?'<br><br>Ganaste los tres. Aquí sigo para ti.<br>¡Feliz Navidad! Luis':'')})}
 /* versión ligera para amistades nuevas: enlace #nueva-Nombre */
 if(/^nueva-/i.test(location.hash.slice(1))){const n=nombre.replace(/^Nueva ?/,'');$('para').textContent='Una carta para '+n;$('hola').textContent='Hola, '+n+'';
 const t=['Sí, ya sé: recién estamos hablando y yo apareciendo con árbol, música y todo. Es que en Navidad me pongo intenso','Te deseo una Navidad con mucha comida rica, cero preguntas incómodas en la cena y regalos que no sean medias.','¡Feliz Navidad!<br>Luis, tu nuevo contacto favorito (en proceso de aprobación)'];
