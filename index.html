@@ -38,7 +38,7 @@ input,select{font:16px system-ui;padding:10px;border-radius:8px;border:1px solid
 <button id="copiar">Copiar enlace</button><div id="link"></div>
 </div>
 </div>
-<button id="abrirCarta" hidden>Leer mi carta 💌</button>
+<button id="abrirCarta" hidden>Leer mi carta</button>
 <section id="carta">
 <h2 id="hola"></h2>
 <p>En esta Navidad quiero desearte noches tranquilas, risas sinceras y abrazos que se queden contigo.</p>
@@ -56,8 +56,8 @@ $('para').textContent=nombre?'Una carta para '+nombre:'Tienes una carta';
 $('hola').textContent=(hombre?'Querido ':'Querida ')+(nombre||(hombre?'amigo':'amiga'));
 $('crear').hidden=!!nombre;
 /* versión ligera para amistades nuevas: enlace #nueva-Nombre */
-if(/^nueva-/i.test(location.hash.slice(1))){const n=nombre.replace(/^Nueva ?/,'');$('para').textContent='Una carta para '+n;$('hola').textContent='Hola, '+n+' 👋';
-const t=['Sí, ya sé: recién estamos hablando y yo apareciendo con árbol, música y todo. Es que en Navidad me pongo intenso 😅','Te deseo una Navidad con mucha comida rica, cero preguntas incómodas en la cena y regalos que no sean medias.','¡Feliz Navidad!<br>Luis, tu nuevo contacto favorito (en proceso de aprobación) 😄'];
+if(/^nueva-/i.test(location.hash.slice(1))){const n=nombre.replace(/^Nueva ?/,'');$('para').textContent='Una carta para '+n;$('hola').textContent='Hola, '+n+'';
+const t=['Sí, ya sé: recién estamos hablando y yo apareciendo con árbol, música y todo. Es que en Navidad me pongo intenso','Te deseo una Navidad con mucha comida rica, cero preguntas incómodas en la cena y regalos que no sean medias.','¡Feliz Navidad!<br>Luis, tu nuevo contacto favorito (en proceso de aprobación)'];
 $('carta').querySelectorAll('p').forEach((p,i)=>p.innerHTML=t[i])}
 const enlace=()=>{const v=$('n').value.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'');return v?BASE+'#'+$('s').value+v:''};
 $('n').oninput=$('s').onchange=()=>$('link').textContent=enlace();
@@ -109,7 +109,7 @@ const luz=g.createRadialGradient(W/2,H*.5,10,W/2,H*.5,W*.75);luz.addColorStop(0,
 if(t>=0){while(hecho<cola.length&&cola[hecho].t*1.5<=t){const o=cola[hecho++];o.f(capas[o.capa].getContext('2d'))}
 g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(W/2,H*.9,170*S,16*S,0,0,7);g.fill();
 for(const k of capas)g.drawImage(k,0,0,W,H);
-if(t>3.5){g.fillStyle='#d8b062';g.textAlign='center';g.font='min(13vw,58px) "Great Vibes",cursive';g.fillText('Feliz Navidad',W/2,H*.12);g.font='italic 17px Georgia';g.fillText('Desliza el dedo por el árbol 💗',W/2,H*.12+30)}}
+if(t>3.5){g.fillStyle='#d8b062';g.textAlign='center';g.font='min(13vw,58px) "Great Vibes",cursive';g.fillText('Feliz Navidad',W/2,H*.12);g.font='italic 17px Georgia';g.fillText('Desliza el dedo por el árbol',W/2,H*.12+30)}}
 nuevas=nuevas.filter(f=>{const k=Math.min(1,(ms-f.ms)/500),r=f.r*k*(2-k),p=k<1?g:capas[2].getContext('2d');if(r<=0)return true;
 p.save();p.translate(f.x,f.y);p.rotate(f.a);p.drawImage(f.img,-r/2,-r/2,r,r);p.restore();return k<1});
 requestAnimationFrame(pinta)}
